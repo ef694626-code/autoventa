@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RuedasBolivia | Compra y Venta de Autos 0km y Seminuevos en Bolivia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0f172a',
+                            navy: '#1e293b',
+                            red: '#dc2626',
+                            amber: '#f59e0b',
+                            green: '#16a34a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Personalización sutil de scrollbar y transiciones */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .card-hover {
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+        }
+        .bolivia-stripe {
+            background: linear-gradient(90deg, #dc2626 0%, #dc2626 33.3%, #eab308 33.3%, #eab308 66.6%, #16a34a 66.6%, #16a34a 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-red-600 selection:text-white">
+
+    <!-- Barra Tricolor Superior Sutil -->
+    <div class="h-1.5 w-full bolivia-stripe sticky top-0 z-50"></div>
+
+    <!-- Header / Barra de Navegación -->
+    <header class="bg-slate-900 text-white sticky top-1.5 z-40 shadow-lg border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3.5 gap-3">
+                <!-- Logo -->
+                <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center gap-2.5 group">
+                    <div class="bg-red-600 p-2 rounded-xl shadow-md group-hover:bg-red-500 transition">
+                        <i class="fa-solid fa-car-side text-xl text-white"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-white">Ruedas<span class="text-red-500">Bolivia</span></span>
+                        <span class="block text-[10px] uppercase tracking-widest text-slate-400 font-medium">Mercado Automotor Nacional</span>
+                    </div>
+                </a>
+
+                <!-- Conversor de Moneda Integrado ($us / Bs) -->
+                <div class="flex items-center bg-slate-800/90 border border-slate-700 rounded-xl p-1.5 gap-2 order-3 lg:order-2 w-full lg:w-auto justify-between lg:justify-start">
+                    <div class="flex items-center bg-slate-900 rounded-lg p-0.5">
+                        <button id="btnCurrencyUSD" onclick="setCurrency('USD')" class="px-3 py-1.5 rounded-md text-xs font-bold transition bg-red-600 text-white shadow">
+                            $us (Dólares)
+                        </button>
+                        <button id="btnCurrencyBOB" onclick="setCurrency('BOB')" class="px-3 py-1.5 rounded-md text-xs font-bold transition text-slate-300 hover:text-white">
+                            Bs (Bolivianos)
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5 pr-2 text-xs">
+                        <label for="exchangeRateInput" class="text-slate-400 whitespace-nowrap font-medium" title="Tipo de cambio referencial o paralelo">
+                            T/C:
+                        </label>
+                        <div class="relative flex items-center">
+                            <input type="number" id="exchangeRateInput" step="0.01" min="1" max="50" value="6.96"
+                                onchange="updateExchangeRate(this.value)"
+                                onkeyup="updateExchangeRate(this.value)"
+                                class="w-16 bg-slate-900 border border-slate-600 focus:border-amber-400 rounded-lg px-2 py-1 text-right font-bold text-amber-400 text-xs focus:outline-none">
+                            <span class="ml-1 text-slate-400 font-semibold">Bs</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Acciones Principales -->
+                <div class="flex items-center gap-2 sm:gap-3 order-2 lg:order-3">
+                    <button onclick="openFinanceModal()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+                        <i class="fa-solid fa-calculator text-amber-400"></i>
+                        <span class="hidden sm:inline">Crédito Vehicular</span>
+                        <span class="sm:hidden">Crédito</span>
+                    </button>
+                    <button onclick="openPublishModal()" class="flex items-center gap-1.5 bg-red-600 hover:bg-red-500 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-red-900/30 transition">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Vender Auto</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner Compacto -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white py-8 sm:py-10 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="max-w-2xl text-center md:text-left">
+                    <div class="inline-flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3 py-1 rounded-full text-xs font-medium text-amber-400 mb-3">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Vehículos verificados con RUAT, SOAT e Inspección al día</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                        Encuentra tu próximo vehículo en <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-amber-300 to-emerald-400">toda Bolivia</span>
+                    </h1>
+                    <p class="mt-2.5 text-sm sm:text-base text-slate-300">
+                        Desde camionetas 4x4 listas para el altiplano y los valles, hasta vagonetas familiares y vehículos eléctricos 0km de concesionarias oficiales.
+                    </p>
+                </div>
+                <!-- Estadísticas rápidas -->
+                <div class="grid grid-cols-3 gap-3 w-full md:w-auto shrink-0">
+                    <div class="bg-slate-800/60 border border-slate-700/80 p-3.5 rounded-2xl text-center">
+                        <p id="statTotalVehicles" class="text-xl sm:text-2xl font-extrabold text-white">12</p>
+                        <p class="text-[11px] text-slate-400 font-medium">Autos Activos</p>
+                    </div>
+                    <div class="bg-slate-800/60 border border-slate-700/80 p-3.5 rounded-2xl text-center">
+                        <p class="text-xl sm:text-2xl font-extrabold text-emerald-400">9</p>
+                        <p class="text-[11px] text-slate-400 font-medium">Departamentos</p>
+                    </div>
+                    <div class="bg-slate-800/60 border border-slate-700/80 p-3.5 rounded-2xl text-center">
+                        <p class="text-xl sm:text-2xl font-extrabold text-amber-400">100%</p>
+                        <p class="text-[11px] text-slate-400 font-medium">Papeles al Día</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Panel de Filtros y Buscador -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-5 relative z-20">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200/80 p-4 sm:p-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+                <!-- Buscador por texto -->
+                <div class="lg:col-span-4 relative">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Buscar Marca o Modelo</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Ej. Hilux, Swift, Grand Vitara, BYD..."
+                            class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <!-- Departamento -->
+                <div class="lg:col-span-2">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Departamento</label>
+                    <select id="deptFilter" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500">
+                        <option value="ALL">Toda Bolivia</option>
+                        <option value="Santa Cruz">Santa Cruz</option>
+                        <option value="La Paz">La Paz</option>
+                        <option value="Cochabamba">Cochabamba</option>
+                        <option value="Oruro">Oruro</option>
+                        <option value="Tarija">Tarija</option>
+                        <option value="Chuquisaca">Chuquisaca (Sucre)</option>
+                    </select>
+                </div>
+
+                <!-- Categoría -->
+                <div class="lg:col-span-2">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Categoría</label>
+                    <select id="categoryFilter" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500">
+                        <option value="ALL">Todas</option>
+                        <option value="Vagoneta / SUV">Vagoneta / SUV</option>
+                        <option value="Camioneta 4x4">Camioneta 4x4</option>
+                        <option value="Minibús / Trufi">Minibús / Trufi</option>
+                        <option value="Automóvil / Sedán">Automóvil / Hatchback</option>
+                        <option value="Eléctrico / Híbrido">Eléctrico / Híbrido</option>
+                    </select>
+                </div>
+
+                <!-- Condición -->
+                <div class="lg:col-span-2">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Condición</label>
+                    <select id="conditionFilter" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500">
+                        <option value="ALL">0 Km y Seminuevos</option>
+                        <option value="0 Km">Nuevo (0 Km)</option>
+                        <option value="Seminuevo">Seminuevo / Usado</option>
+                    </select>
+                </div>
+
+                <!-- Ordenar por -->
+                <div class="lg:col-span-2">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Ordenar por</label>
+                    <select id="sortFilter" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-500">
+                        <option value="newest">Más recientes</option>
+                        <option value="price_asc">Menor precio</option>
+                        <option value="price_desc">Mayor precio</option>
+                        <option value="year_desc">Año más nuevo</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Barra inferior de filtros activos -->
+            <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <div class="flex items-center gap-2">
+                    <span id="resultsCount" class="font-bold text-slate-800">Mostrando 12 vehículos</span>
+                    <span class="hidden sm:inline">•</span>
+                    <span id="exchangeNotice" class="text-slate-500">Cotización referencial: <strong>1 $us = 6.96 Bs</strong></span>
+                </div>
+                <button onclick="resetAllFilters()" class="text-red-600 hover:text-red-700 font-semibold flex items-center gap-1 transition">
+                    <i class="fa-solid fa-rotate-left"></i> Limpiar filtros
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catálogo Principal de Vehículos -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div id="vehiclesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Las tarjetas se renderizan dinámicamente con JS -->
+        </div>
+
+        <!-- Estado Vacío -->
+        <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200 shadow-sm">
+            <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-car-burst"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">No encontramos vehículos con esos filtros</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Intenta buscar otra marca, cambiar de departamento o restablecer los filtros activos.</p>
+            <button onclick="resetAllFilters()" class="mt-5 bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition">
+                Ver todos los vehículos
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center gap-2 text-white mb-3">
+                        <i class="fa-solid fa-car-side text-red-500 text-xl"></i>
+                        <span class="text-lg font-extrabold">Ruedas<span class="text-red-500">Bolivia</span></span>
+                    </div>
+                    <p class="text-xs leading-relaxed text-slate-400">
+                        La plataforma líder en compra y venta de vehículos nuevos 0km y seminuevos en Bolivia. Conectamos compradores con concesionarias oficiales y propietarios particulares verificados en los 9 departamentos.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold text-sm mb-3">Plazas Automotrices</h4>
+                    <ul class="text-xs space-y-2">
+                        <li><i class="fa-solid fa-location-dot text-red-500 mr-1.5"></i> Santa Cruz de la Sierra (Equipetrol / Cristo Redentor)</li>
+                        <li><i class="fa-solid fa-location-dot text-amber-400 mr-1.5"></i> La Paz y El Alto (Zona Sur / Av. 6 de Marzo)</li>
+                        <li><i class="fa-solid fa-location-dot text-emerald-500 mr-1.5"></i> Cochabamba (Av. América / Blanco Galindo)</li>
+                        <li><i class="fa-solid fa-location-dot text-slate-400 mr-1.5"></i> Oruro, Tarija y Sucre</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold text-sm mb-3">Documentación Segura</h4>
+                    <p class="text-xs leading-relaxed text-slate-400">
+                        Recomendamos verificar siempre el Certificado de Propiedad (CRPVA / RUAT), solvencia tributaria municipal, SOAT vigente y realizar la transferencia mediante minuta notariada.
+                    </p>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 mt-8 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs gap-2">
+                <p>© 2026 RuedasBolivia S.R.L. Todos los derechos reservados.</p>
+                <p class="text-slate-500">Precios referenciales sujetos a tipo de cambio oficial o acordado entre partes.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: DETALLE DEL VEHÍCULO, FICHA TÉCNICA Y RESERVA / WHATSAPP     -->
+    <!-- ===================================================================== -->
+    <div id="detailModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-slate-200 my-auto animate-fadeIn">
+            <!-- Header Modal -->
+            <div class="flex items-center justify-between px-6 py-4 bg-slate-900 text-white">
+                <div class="flex items-center gap-2.5">
+                    <span id="modalBadgeCondition" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-white">0 Km</span>
+                    <h3 id="modalTitle" class="text-lg sm:text-xl font-extrabold truncate">Toyota Hilux 4x4 SRV</h3>
+                </div>
+                <button onclick="closeDetailModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 max-h-[82vh] overflow-y-auto">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Columna Izquierda: Imagen y Legal -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="relative rounded-2xl overflow-hidden bg-slate-100 aspect-video border border-slate-200">
+                            <img id="modalImage" src="" alt="Vehículo" class="w-full h-full object-cover">
+                            <div class="absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur-md text-white px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot text-red-500"></i>
+                                <span id="modalLocation">Santa Cruz</span>
+                            </div>
+                        </div>
+
+                        <!-- Estado Documental Boliviano -->
+                        <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5 mb-2.5">
+                                <i class="fa-solid fa-file-shield text-emerald-600 text-sm"></i>
+                                Estado Legal y Documentación (Bolivia)
+                            </h4>
+                            <p id="modalLegalText" class="text-sm text-emerald-900 font-medium mb-3">
+                                Placa de Bolivia • Impuestos pagados gestión actual • RUAT listo para transferencia.
+                            </p>
+                            <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold">
+                                <div class="bg-white rounded-xl py-2 px-1 border border-emerald-100 text-emerald-700">
+                                    <i class="fa-solid fa-circle-check block text-emerald-500 mb-0.5 text-sm"></i>
+                                    RUAT Verificado
+                                </div>
+                                <div class="bg-white rounded-xl py-2 px-1 border border-emerald-100 text-emerald-700">
+                                    <i class="fa-solid fa-circle-check block text-emerald-500 mb-0.5 text-sm"></i>
+                                    SOAT Vigente
+                                </div>
+                                <div class="bg-white rounded-xl py-2 px-1 border border-emerald-100 text-emerald-700">
+                                    <i class="fa-solid fa-circle-check block text-emerald-500 mb-0.5 text-sm"></i>
+                                    Inspección ITV
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Descripción -->
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Descripción del Vendedor</h4>
+                            <p id="modalDescription" class="text-sm text-slate-600 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha: Precio, Ficha Técnica y Contacto -->
+                    <div class="lg:col-span-5 flex flex-col justify-between space-y-5">
+                        <div>
+                            <!-- Bloque de Precios Dual -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-4">
+                                <span class="text-xs font-bold text-slate-400 uppercase">Precio de Venta</span>
+                                <div id="modalPrimaryPrice" class="text-3xl font-black text-slate-900 mt-0.5">$us 42,500</div>
+                                <div id="modalSecondaryPrice" class="text-sm font-semibold text-slate-500 mt-0.5">Equivalente a Bs 295,800 (T/C 6.96)</div>
+                                
+                                <button id="modalSimulateBtn" class="mt-3 w-full py-2 px-3 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                    <i class="fa-solid fa-calculator"></i> Simular Crédito Bancario para este auto
+                                </button>
+                            </div>
+
+                            <!-- Ficha Técnica -->
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Ficha Técnica</h4>
+                            <div class="grid grid-cols-2 gap-2.5 text-xs">
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    <span class="text-slate-400 block">Año</span>
+                                    <strong id="modalYear" class="text-slate-800 text-sm">2025</strong>
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    <span class="text-slate-400 block">Kilometraje</span>
+                                    <strong id="modalKm" class="text-slate-800 text-sm">0 km</strong>
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    <span class="text-slate-400 block">Transmisión</span>
+                                    <strong id="modalTransmission" class="text-slate-800 text-sm">Automática</strong>
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    <span class="text-slate-400 block">Combustible</span>
+                                    <strong id="modalFuel" class="text-slate-800 text-sm">Diésel</strong>
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    <span class="text-slate-400 block">Categoría</span>
+                                    <strong id="modalCategory" class="text-slate-800 text-sm">Camioneta 4x4</strong>
+                                </div>
+                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    <span class="text-slate-400 block">Vendedor</span>
+                                    <strong id="modalSeller" class="text-slate-800 text-sm truncate block">Toyosa S.A.</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Formulario Rápido de Reserva / Test Drive -->
+                        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-calendar-check"></i> Agendar Test Drive o Solicitar Compra
+                            </h4>
+                            <form id="reserveForm" onsubmit="handleReserveSubmit(event)" class="space-y-2.5">
+                                <input type="text" id="buyerName" required placeholder="Tu nombre completo"
+                                    class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
+                                <input type="tel" id="buyerPhone" required placeholder="Tu celular (+591 7XXXXXXX)"
+                                    class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                                    <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-paper-plane"></i> Reservar / Consultar
+                                    </button>
+                                    <a id="modalWhatsappLink" href="#" target="_blank" rel="noopener noreferrer"
+                                        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                                        <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp Directo
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: PUBLICAR UN VEHÍCULO EN BOLIVIA                             -->
+    <!-- ===================================================================== -->
+    <div id="publishModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 my-auto">
+            <div class="flex items-center justify-between px-6 py-4 bg-slate-900 text-white">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-car text-red-500 text-lg"></i>
+                    <h3 class="text-lg font-extrabold">Publicar Vehículo en RuedasBolivia</h3>
+                </div>
+                <button onclick="closePublishModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="publishForm" onsubmit="handlePublishSubmit(event)" class="p-6 max-h-[82vh] overflow-y-auto space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Marca *</label>
+                        <input type="text" id="pubBrand" required placeholder="Ej. Toyota, Suzuki, Nissan..."
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Modelo y Versión *</label>
+                        <input type="text" id="pubModel" required placeholder="Ej. Corolla Cross XEI, Vitara GLX..."
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Año *</label>
+                        <input type="number" id="pubYear" required min="1990" max="2027" value="2023"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Precio ($us Dólares) *</label>
+                        <input type="number" id="pubPrice" required min="1500" max="300000" placeholder="18500"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500">
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kilometraje (km) *</label>
+                        <input type="number" id="pubKm" required min="0" max="500000" placeholder="25000"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Departamento *</label>
+                        <select id="pubDept" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                            <option value="Santa Cruz">Santa Cruz</option>
+                            <option value="La Paz">La Paz</option>
+                            <option value="Cochabamba">Cochabamba</option>
+                            <option value="Oruro">Oruro</option>
+                            <option value="Tarija">Tarija</option>
+                            <option value="Chuquisaca">Chuquisaca</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Categoría *</label>
+                        <select id="pubCategory" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                            <option value="Vagoneta / SUV">Vagoneta / SUV</option>
+                            <option value="Camioneta 4x4">Camioneta 4x4</option>
+                        <option value="Minibús / Trufi">Minibús / Trufi</option>
+                            <option value="Automóvil / Sedán">Automóvil / Sedán</option>
+                            <option value="Eléctrico / Híbrido">Eléctrico / Híbrido</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Transmisión *</label>
+                        <select id="pubTransmission" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                            <option value="Automática">Automática</option>
+                            <option value="Mecánica">Mecánica</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Combustible *</label>
+                        <select id="pubFuel" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                            <option value="Gasolina">Gasolina</option>
+                            <option value="Diésel">Diésel</option>
+                            <option value="Híbrido">Híbrido</option>
+                            <option value="Eléctrico">Eléctrico</option>
+                            <option value="GNV / Gasolina">GNV / Gasolina</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Bolivia (+591) *</label>
+                        <input type="tel" id="pubWhatsapp" required placeholder="71234567"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Estado Legal / Concesionaria de Origen *</label>
+                    <input type="text" id="pubLegal" required value="Placa de Bolivia • Impuestos al día • Sacado de concesionaria"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Descripción y equipamiento</label>
+                    <textarea id="pubDesc" rows="2" placeholder="Detalles de mantenimiento, aros de magnesio, pantalla táctil, único dueño..."
+                        class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closePublishModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white shadow-md transition">
+                        <i class="fa-solid fa-check mr-1"></i> Publicar Vehículo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: CALCULADORA DE FINANCIAMIENTO VEHICULAR (BANCA BOLIVIA)      -->
+    <!-- ===================================================================== -->
+    <div id="financeModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200 my-auto">
+            <div class="flex items-center justify-between px-6 py-4 bg-slate-900 text-white">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-building-columns text-amber-400 text-lg"></i>
+                    <h3 class="text-lg font-extrabold">Simulador de Crédito Vehicular</h3>
+                </div>
+                <button onclick="closeFinanceModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    Calcula tu cuota mensual referencial según condiciones estándar de la banca boliviana (BNB, Banco Mercantil Santa Cruz, Banco Bisa, Banco Económico).
+                </p>
+
+                <!-- Precio del Vehículo -->
+                <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <label for="calcPrice" class="text-slate-700">Valor del Vehículo ($us)</label>
+                        <span id="calcPriceBobHint" class="text-slate-500">Bs 174,000</span>
+                    </div>
+                    <input type="number" id="calcPrice" value="25000" min="3000" max="200000" step="500" oninput="calculateLoan()"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <!-- Cuota Inicial (%) -->
+                <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <label for="calcDownPercent" class="text-slate-700">Aporte Propio / Cuota Inicial</label>
+                        <span id="calcDownDisplay" class="text-red-600">20% ($us 5,000)</span>
+                    </div>
+                    <input type="range" id="calcDownPercent" min="10" max="70" step="5" value="20" oninput="calculateLoan()"
+                        class="w-full accent-red-600 cursor-pointer">
+                    <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                        <span>10% (0km convenio)</span>
+                        <span>20% estándar</span>
+                        <span>50%</span>
+                        <span>70%</span>
+                    </div>
+                </div>
+
+                <!-- Plazo y Tasa -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="calcYears" class="block text-xs font-bold text-slate-700 mb-1">Plazo en Años</label>
+                        <select id="calcYears" onchange="calculateLoan()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="1">1 año (12 meses)</option>
+                            <option value="2">2 años (24 meses)</option>
+                            <option value="3">3 años (36 meses)</option>
+                            <option value="4">4 años (48 meses)</option>
+                            <option value="5" selected>5 años (60 meses)</option>
+                            <option value="6">6 años (72 meses)</option>
+                            <option value="7">7 años (84 meses)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="calcRate" class="block text-xs font-bold text-slate-700 mb-1">Tasa Anual Referencial (%)</label>
+                        <select id="calcRate" onchange="calculateLoan()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="7.5">7.5% (Feria / 0 Km Convenio)</option>
+                            <option value="8.9" selected>8.9% (Crédito Vehicular Estándar)</option>
+                            <option value="10.5">10.5% (Vehículo Seminuevo)</option>
+                            <option value="11.5">11.5% (Consumo / Libre Disponibilidad)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Resultado de Cuota -->
+                <div class="bg-slate-900 text-white rounded-2xl p-5 text-center space-y-1">
+                    <span class="text-xs uppercase tracking-wider text-slate-400 font-bold">Cuota Mensual Estimada</span>
+                    <div id="calcMonthlyUSD" class="text-3xl sm:text-4xl font-black text-amber-400">$us 414 / mes</div>
+                    <div id="calcMonthlyBOB" class="text-sm font-semibold text-emerald-400">Bs 2,881 / mes (a T/C 6.96)</div>
+                    <div class="pt-3 mt-3 border-t border-slate-800 flex justify-around text-xs text-slate-400">
+                        <div>
+                            <span class="block text-[10px]">Monto a Financiar</span>
+                            <strong id="calcFinancedAmount" class="text-white">$us 20,000</strong>
+                        </div>
+                        <div>
+                            <span class="block text-[10px]">Ingreso Mínimo Sugerido</span>
+                            <strong id="calcMinIncome" class="text-white">Bs 9,600 / mes</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST / NOTIFICACIÓN FLOTANTE (Reemplazo moderno de alert)            -->
+    <!-- ===================================================================== -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 max-w-sm">
+            <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+                <h5 id="toastTitle" class="text-xs font-extrabold text-white">¡Operación Exitosa!</h5>
+                <p id="toastMessage" class="text-xs text-slate-300 mt-0.5">Mensaje de confirmación.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA JAVASCRIPT DE RUEDASBOLIVIA                                    -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. Base de datos inicial realista del mercado automotriz de Bolivia
+        const initialVehicles = [
+            {
+                id: 1, brand: "Toyota", model: "Hiace Minibús 2.5 Diésel", year: 2012,
+                priceUSD: 18500, km: 185000, department: "Cochabamba",
+                category: "Minibús / Trufi", transmission: "Mecánica", fuel: "Diésel",
+                condition: "Seminuevo", legal: "Ejemplo de publicación • Verificar RUAT, impuestos, SOAT e ITV antes de comprar",
+                seller: "Propietario particular", whatsapp: "59170000001",
+                image: "https://img2.rtve.es/n/335463",
+                description: "Minibús Toyota Hiace de uso urbano e interprovincial. Modelo referencial para el mercado boliviano. Revisar motor, caja, chasis, documentación y autorización de operación antes de cerrar el trato."
+            },
+            {
+                id: 2, brand: "Toyota", model: "LiteAce / Carry Taxi Trufi", year: 2008,
+                priceUSD: 8500, km: 210000, department: "Tarija",
+                category: "Minibús / Trufi", transmission: "Mecánica", fuel: "Gasolina",
+                condition: "Seminuevo", legal: "Ejemplo referencial • Documentación y registro de servicio sujetos a verificación",
+                seller: "Propietario particular", whatsapp: "59170000002",
+                image: "https://elpais.bo/img/images_1200/contents/2017/08/28/a430c8f3e025dab5e3fc8971abff5a26_XL.jpg",
+                description: "Vehículo compacto tipo Carry utilizado como taxi trufi en ciudades bolivianas. Consultar capacidad, estado de motor, suspensión, frenos y situación legal."
+            },
+            {
+                id: 3, brand: "Toyota", model: "Hiace Commuter 15 pasajeros", year: 2018,
+                priceUSD: 26500, km: 98000, department: "La Paz",
+                category: "Minibús / Trufi", transmission: "Mecánica", fuel: "Diésel",
+                condition: "Seminuevo", legal: "Ejemplo referencial • Verificación documental pendiente",
+                seller: "Vendedor independiente", whatsapp: "59170000003",
+                image: "https://sayartii.com/uploads/cars/17592193199511/7ab82d4d363915ce58d69a5d7cf8c23e25e4ecc8_med.jpg",
+                description: "Minibús de pasajeros con amplio espacio interior. Adecuado como referencia para transporte privado o de pasajeros, sujeto a revisión mecánica y normativa local."
+            },
+            {
+                id: 4, brand: "Toyota", model: "Noah 2.0 Vagoneta familiar", year: 2015,
+                priceUSD: 14800, km: 125000, department: "Santa Cruz",
+                category: "Vagoneta / SUV", transmission: "Automática", fuel: "Gasolina",
+                condition: "Seminuevo", legal: "Ejemplo de publicación • Verificar RUAT y gravámenes",
+                seller: "Propietario particular", whatsapp: "59170000004",
+                image: "https://221616.com/media/car-i/img/thumb/0800x0600/1004/20251126A0001004/55335089LF001_XZI_1CD24698A6.JPG",
+                description: "Vagoneta familiar de tres filas, práctica para uso diario y viajes. Revisar funcionamiento de puertas corredizas, transmisión automática y sistema de refrigeración."
+            },
+            {
+                id: 5, brand: "Toyota", model: "Probox 1.5", year: 2014,
+                priceUSD: 9800, km: 145000, department: "Oruro",
+                category: "Automóvil / Sedán", transmission: "Mecánica", fuel: "Gasolina",
+                condition: "Seminuevo", legal: "Ejemplo referencial • Papeles sujetos a verificación",
+                seller: "Propietario particular", whatsapp: "59170000005",
+                image: "https://kupatana.com/api/v1/filestorage/image/large/ea74400d8ed903fb32fbd4ffcc77bc46.jpg",
+                description: "Toyota Probox, conocido por su espacio de carga y uso comercial. Revisar motor, tren delantero, kilometraje y antecedentes de mantenimiento."
+            },
+            {
+                id: 6, brand: "Suzuki", model: "Alto 800", year: 2018,
+                priceUSD: 7200, km: 89000, department: "Cochabamba",
+                category: "Automóvil / Sedán", transmission: "Mecánica", fuel: "Gasolina",
+                condition: "Seminuevo", legal: "Ejemplo de publicación • Verificar documentación",
+                seller: "Vendedor independiente", whatsapp: "59170000006",
+                image: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1000&q=85",
+                description: "Automóvil compacto de bajo consumo para ciudad. Comprobar estado de embrague, suspensión, neumáticos y sistema eléctrico."
+            },
+            {
+                id: 7, brand: "Toyota", model: "Corolla 1.8", year: 2017,
+                priceUSD: 14200, km: 112000, department: "Santa Cruz",
+                category: "Automóvil / Sedán", transmission: "Automática", fuel: "Gasolina",
+                condition: "Seminuevo", legal: "Ejemplo referencial • Verificar RUAT, impuestos y gravámenes",
+                seller: "Propietario particular", whatsapp: "59170000007",
+                image: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1000&q=85",
+                description: "Sedán para uso familiar y carretera. Se recomienda inspección precompra, escaneo electrónico y prueba de manejo."
+            },
+            {
+                id: 8, brand: "Toyota", model: "Hilux 2.8 4x4", year: 2019,
+                priceUSD: 32500, km: 92000, department: "Oruro",
+                category: "Camioneta 4x4", transmission: "Mecánica", fuel: "Diésel",
+                condition: "Seminuevo", legal: "Ejemplo de publicación • Verificar procedencia y papeles",
+                seller: "Vendedor independiente", whatsapp: "59170000008",
+                image: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=1000&q=85",
+                description: "Camioneta 4x4 para trabajo y caminos de altura. Revisar turbo, inyectores, embrague, diferencial y señales de uso severo."
+            },
+            {
+                id: 9, brand: "Nissan", model: "Note 1.2", year: 2016,
+                priceUSD: 8900, km: 105000, department: "La Paz",
+                category: "Automóvil / Sedán", transmission: "Automática", fuel: "Gasolina",
+                condition: "Seminuevo", legal: "Ejemplo referencial • Documentación por confirmar",
+                seller: "Propietario particular", whatsapp: "59170000009",
+                image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=85",
+                description: "Hatchback espacioso para ciudad. Verificar caja CVT, historial de mantenimiento y estado de suspensión."
+            },
+            {
+                id: 10, brand: "Mitsubishi", model: "L200 4x4 Diésel", year: 2016,
+                priceUSD: 23500, km: 138000, department: "Tarija",
+                category: "Camioneta 4x4", transmission: "Mecánica", fuel: "Diésel",
+                condition: "Seminuevo", legal: "Ejemplo de publicación • Revisar documentación y antecedentes",
+                seller: "Vendedor independiente", whatsapp: "59170000010",
+                image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1000&q=85",
+                description: "Camioneta doble cabina para trabajo. Inspeccionar chasis, sistema 4x4, embrague, inyección y posibles reparaciones."
+            },
+            {
+                id: 11, brand: "Toyota", model: "Hiace Minibús techo alto", year: 2006,
+                priceUSD: 12500, km: 230000, department: "Cochabamba",
+                category: "Minibús / Trufi", transmission: "Mecánica", fuel: "Diésel",
+                condition: "Seminuevo", legal: "Ejemplo referencial • Confirmar habilitación para transporte",
+                seller: "Propietario particular", whatsapp: "59170000011",
+                image: "https://i.machinio.com/medium/okuc1a/336110510_3/ddf6/2022-toyota-hiace-gl-high-roof-4x2-mini-bus.jpg",
+                description: "Minibús de techo alto para transporte de pasajeros. Antes de comprar, revisar motor, caja, frenos, asientos, cinturones y documentación para el servicio."
+            },
+            {
+                id: 12, brand: "Suzuki", model: "Carry Minivan", year: 2013,
+                priceUSD: 10500, km: 160000, department: "Santa Cruz",
+                category: "Minibús / Trufi", transmission: "Mecánica", fuel: "Gasolina",
+                condition: "Seminuevo", legal: "Ejemplo de publicación • Verificar registro y condiciones de operación",
+                seller: "Vendedor independiente", whatsapp: "59170000012",
+                image: "https://elpais.bo/img/images_1200/contents/2017/08/28/a430c8f3e025dab5e3fc8971abff5a26_XL.jpg",
+                description: "Minivan compacta tipo Carry, habitual en actividades comerciales y transporte urbano. Revisar capacidad autorizada, motor, frenos y suspensión."
+            }
+        ];
+
+        // Imágenes de respaldo por categoría para publicaciones nuevas
+        const fallbackImagesByCategory = {
+                        "Camioneta 4x4": "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=1000&q=85",
+            "Minibús / Trufi": "https://sayartii.com/uploads/cars/17592193199511/7ab82d4d363915ce58d69a5d7cf8c23e25e4ecc8_med.jpg",
+            "Vagoneta / SUV": "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=80",
+            "Automóvil / Sedán": "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=900&q=80",
+            "Eléctrico / Híbrido": "https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=900&q=80"
+        };
+
+        // Estado global de la aplicación
+        let vehicles = [];
+        let currentCurrency = 'USD'; // 'USD' o 'BOB'
+        let exchangeRate = 6.96;
+        let selectedVehicleForDetail = null;
+
+        // Inicialización al cargar la página
+        window.onload = function () {
+            loadVehiclesFromStorage();
+            applyFilters();
+            calculateLoan();
+        };
+
+        // Cargar vehículos desde localStorage o usar catálogo base
+        function loadVehiclesFromStorage() {
+            try {
+                const saved = localStorage.getItem('ruedasBolivia_vehicles_v2');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        vehicles = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn("No se pudo leer localStorage, usando datos iniciales:", e);
+            }
+            vehicles = [...initialVehicles];
+        }
+
+        function saveVehiclesToStorage() {
+            try {
+                localStorage.setItem('ruedasBolivia_vehicles_v2', JSON.stringify(vehicles));
+            } catch (e) {
+                console.warn("Error guardando en localStorage:", e);
+            }
+        }
+
+        // Formateo de monedas ($us y Bs)
+        function formatNumber(num) {
+            return Math.round(num).toLocaleString('en-US');
+        }
+
+        function getFormattedPrices(priceUSD) {
+            const priceBOB = priceUSD * exchangeRate;
+            if (currentCurrency === 'USD') {
+                return {
+                    primary: `$us ${formatNumber(priceUSD)}`,
+                    secondary: `Bs ${formatNumber(priceBOB)}`
+                };
+            } else {
+                return {
+                    primary: `Bs ${formatNumber(priceBOB)}`,
+                    secondary: `$us ${formatNumber(priceUSD)}`
+                };
+            }
+        }
+
+        // Cambiar moneda principal ($us <-> Bs)
+        function setCurrency(currency) {
+            currentCurrency = currency;
+            const btnUSD = document.getElementById('btnCurrencyUSD');
+            const btnBOB = document.getElementById('btnCurrencyBOB');
+
+            if (currency === 'USD') {
+                btnUSD.className = "px-3 py-1.5 rounded-md text-xs font-bold transition bg-red-600 text-white shadow";
+                btnBOB.className = "px-3 py-1.5 rounded-md text-xs font-bold transition text-slate-300 hover:text-white";
+            } else {
+                btnBOB.className = "px-3 py-1.5 rounded-md text-xs font-bold transition bg-emerald-600 text-white shadow";
+                btnUSD.className = "px-3 py-1.5 rounded-md text-xs font-bold transition text-slate-300 hover:text-white";
+            }
+
+            applyFilters();
+            calculateLoan();
+            if (selectedVehicleForDetail && !document.getElementById('detailModal').classList.contains('hidden')) {
+                updateModalPrices(selectedVehicleForDetail);
+            }
+        }
+
+        // Actualizar tipo de cambio editable
+        function updateExchangeRate(val) {
+            const parsed = parseFloat(val);
+            if (!isNaN(parsed) && parsed > 0) {
+                exchangeRate = parsed;
+                document.getElementById('exchangeNotice').innerHTML = `Cotización referencial: <strong>1 $us = ${exchangeRate.toFixed(2)} Bs</strong>`;
+                applyFilters();
+                calculateLoan();
+                if (selectedVehicleForDetail && !document.getElementById('detailModal').classList.contains('hidden')) {
+                    updateModalPrices(selectedVehicleForDetail);
+                }
+            }
+        }
+
+        // Filtrar y ordenar vehículos
+        function applyFilters() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const dept = document.getElementById('deptFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const condition = document.getElementById('conditionFilter').value;
+            const sort = document.getElementById('sortFilter').value;
+
+            let filtered = vehicles.filter(v => {
+                const matchText = `${v.brand} ${v.model} ${v.department} ${v.fuel}`.toLowerCase().includes(query);
+                const matchDept = dept === 'ALL' || v.department === dept;
+                const matchCat = category === 'ALL' || v.category === category;
+                const matchCond = condition === 'ALL' || v.condition === condition;
+                return matchText && matchDept && matchCat && matchCond;
+            });
+
+            // Ordenamiento
+            if (sort === 'price_asc') {
+                filtered.sort((a, b) => a.priceUSD - b.priceUSD);
+            } else if (sort === 'price_desc') {
+                filtered.sort((a, b) => b.priceUSD - a.priceUSD);
+            } else if (sort === 'year_desc') {
+                filtered.sort((a, b) => b.year - a.year);
+            } else {
+                // Más recientes (ID mayor primero)
+                filtered.sort((a, b) => b.id - a.id);
+            }
+
+            document.getElementById('statTotalVehicles').textContent = vehicles.length;
+            document.getElementById('resultsCount').textContent = `Mostrando ${filtered.length} vehículo${filtered.length === 1 ? '' : 's'}`;
+
+            renderVehiclesGrid(filtered);
+        }
+
+        function resetAllFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('deptFilter').value = 'ALL';
+            document.getElementById('categoryFilter').value = 'ALL';
+            document.getElementById('conditionFilter').value = 'ALL';
+            document.getElementById('sortFilter').value = 'newest';
+            applyFilters();
+        }
+
+        // Renderizar tarjetas de vehículos
+        function renderVehiclesGrid(list) {
+            const grid = document.getElementById('vehiclesGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = list.map(v => {
+                const prices = getFormattedPrices(v.priceUSD);
+                const isZeroKm = v.condition === '0 Km' || v.km === 0;
+                const badgeClass = isZeroKm
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-amber-500 text-slate-950';
+                const whatsappMsg = encodeURIComponent(`Hola, vi su ${v.brand} ${v.model} (${v.year}) en RuedasBolivia por $us ${formatNumber(v.priceUSD)}. ¿Sigue disponible?`);
+
+                return `
+                <article class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm card-hover flex flex-col justify-between group">
+                    <div>
+                        <!-- Imagen y Badges -->
+                        <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden cursor-pointer" onclick="openDetailModal(${v.id})">
+                            <img src="${v.image}" alt="${v.brand} ${v.model}"
+                                onerror="this.onerror=null;this.src='https://placehold.co/800x500/1e293b/f8fafc?text=${encodeURIComponent(v.brand + ' ' + v.model)}';"
+                                class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            
+                            <!-- Badges Superiores -->
+                            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                                <span class="${badgeClass} px-2.5 py-1 rounded-lg text-[11px] font-extrabold shadow-sm">
+                                    ${isZeroKm ? '0 Km' : 'Seminuevo'}
+                                </span>
+                                <span class="bg-slate-900/80 backdrop-blur-md text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold">
+                                    ${v.year}
+                                </span>
+                            </div>
+
+                            <!-- Badge Departamento -->
+                            <div class="absolute bottom-2.5 right-2.5 bg-white/95 backdrop-blur-sm text-slate-800 px-2.5 py-1 rounded-lg text-[11px] font-bold shadow flex items-center gap-1">
+                                <i class="fa-solid fa-location-dot text-red-600"></i>
+                                ${v.department}
+                            </div>
+                        </div>
+
+                        <!-- Contenido Principal -->
+                        <div class="p-4 sm:p-5">
+                            <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                <span>${v.brand}</span>
+                                <span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/70">
+                                    <i class="fa-solid fa-check-circle mr-0.5"></i> Papeles al día
+                                </span>
+                            </div>
+
+                            <h2 onclick="openDetailModal(${v.id})" class="text-lg font-extrabold text-slate-900 hover:text-red-600 cursor-pointer transition line-clamp-1">
+                                ${v.brand} ${v.model}
+                            </h2>
+
+                            <!-- Precios ($us y Bs) -->
+                            <div class="mt-2.5 flex items-baseline gap-2.5">
+                                <span class="text-2xl font-black text-slate-900">${prices.primary}</span>
+                                <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${prices.secondary}</span>
+                            </div>
+
+                            <!-- Especificaciones Rápidas -->
+                            <div class="grid grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-slate-100 text-xs text-slate-600">
+                                <div class="flex items-center gap-1.5" title="Kilometraje">
+                                    <i class="fa-solid fa-gauge-high text-slate-400"></i>
+                                    <span class="font-medium truncate">${v.km === 0 ? '0 km' : formatNumber(v.km) + ' km'}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5" title="Transmisión">
+                                    <i class="fa-solid fa-gears text-slate-400"></i>
+                                    <span class="font-medium truncate">${v.transmission}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5" title="Combustible">
+                                    <i class="fa-solid fa-gas-pump text-slate-400"></i>
+                                    <span class="font-medium truncate">${v.fuel}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="px-4 sm:px-5 pb-4 pt-1 flex items-center gap-2">
+                        <button onclick="openDetailModal(${v.id})" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white py-2.5 px-3 rounded-xl text-xs font-bold transition text-center">
+                            Ver Ficha y Reservar
+                        </button>
+                        <a href="https://wa.me/${v.whatsapp}?text=${whatsappMsg}" target="_blank" rel="noopener noreferrer"
+                            title="Contactar vendedor por WhatsApp (+591)"
+                            class="bg-emerald-600 hover:bg-emerald-500 text-white p-2.5 rounded-xl transition flex items-center justify-center shadow-sm">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                        </a>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // MODAL DETALLE DEL VEHÍCULO
+        // =====================================================================
+        function openDetailModal(id) {
+            const vehicle = vehicles.find(v => v.id === id);
+            if (!vehicle) return;
+            selectedVehicleForDetail = vehicle;
+
+            const isZeroKm = vehicle.condition === '0 Km' || vehicle.km === 0;
+            const badge = document.getElementById('modalBadgeCondition');
+            badge.textContent = isZeroKm ? '0 Km' : 'Seminuevo';
+            badge.className = isZeroKm
+                ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-white'
+                : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950';
+
+            document.getElementById('modalTitle').textContent = `${vehicle.brand} ${vehicle.model} (${vehicle.year})`;
+            document.getElementById('modalImage').src = vehicle.image;
+            document.getElementById('modalLocation').textContent = `${vehicle.department}, Bolivia`;
+            document.getElementById('modalLegalText').textContent = vehicle.legal;
+            document.getElementById('modalDescription').textContent = vehicle.description;
+            document.getElementById('modalYear').textContent = vehicle.year;
+            document.getElementById('modalKm').textContent = vehicle.km === 0 ? '0 km (Nuevo)' : `${formatNumber(vehicle.km)} km`;
+            document.getElementById('modalTransmission').textContent = vehicle.transmission;
+            document.getElementById('modalFuel').textContent = vehicle.fuel;
+            document.getElementById('modalCategory').textContent = vehicle.category;
+            document.getElementById('modalSeller').textContent = vehicle.seller;
+
+            updateModalPrices(vehicle);
+
+            // Configurar enlace WhatsApp
+            const msg = encodeURIComponent(`Hola ${vehicle.seller}, me interesa el ${vehicle.brand} ${vehicle.model} ${vehicle.year} publicado en RuedasBolivia a $us ${formatNumber(vehicle.priceUSD)}. Quisiera coordinar una visita o Test Drive.`);
+            document.getElementById('modalWhatsappLink').href = `https://wa.me/${vehicle.whatsapp}?text=${msg}`;
+
+            // Configurar botón de simular crédito con el precio de este vehículo
+            document.getElementById('modalSimulateBtn').onclick = function () {
+                closeDetailModal();
+                openFinanceModal(vehicle.priceUSD);
+            };
+
+            const modal = document.getElementById('detailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function updateModalPrices(vehicle) {
+            const prices = getFormattedPrices(vehicle.priceUSD);
+            document.getElementById('modalPrimaryPrice').textContent = prices.primary;
+            document.getElementById('modalSecondaryPrice').textContent = `Equivalente a ${prices.secondary} (T/C ${exchangeRate.toFixed(2)} Bs/$us)`;
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleReserveSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('buyerName').value.trim();
+            const phone = document.getElementById('buyerPhone').value.trim();
+            if (!selectedVehicleForDetail) return;
+
+            showToast(
+                '¡Solicitud Enviada al Vendedor!',
+                `Gracias ${name}. ${selectedVehicleForDetail.seller} recibió tu solicitud para el ${selectedVehicleForDetail.brand} ${selectedVehicleForDetail.model} y te contactará al ${phone}.`
+            );
+            document.getElementById('reserveForm').reset();
+            closeDetailModal();
+        }
+
+        // =====================================================================
+        // MODAL PUBLICAR VEHÍCULO
+        // =====================================================================
+        function openPublishModal() {
+            const modal = document.getElementById('publishModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePublishModal() {
+            const modal = document.getElementById('publishModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handlePublishSubmit(event) {
+            event.preventDefault();
+
+            const brand = document.getElementById('pubBrand').value.trim();
+            const model = document.getElementById('pubModel').value.trim();
+            const year = parseInt(document.getElementById('pubYear').value, 10);
+            const priceUSD = parseFloat(document.getElementById('pubPrice').value);
+            const km = parseInt(document.getElementById('pubKm').value, 10);
+            const department = document.getElementById('pubDept').value;
+            const category = document.getElementById('pubCategory').value;
+            const transmission = document.getElementById('pubTransmission').value;
+            const fuel = document.getElementById('pubFuel').value;
+            let rawPhone = document.getElementById('pubWhatsapp').value.replace(/\D/g, '');
+            if (!rawPhone.startsWith('591')) {
+                rawPhone = '591' + rawPhone;
+            }
+            const legal = document.getElementById('pubLegal').value.trim();
+            const desc = document.getElementById('pubDesc').value.trim() || `Vehículo ${brand} ${model} año ${year} en excelente estado mecánico y estético. Listo para transferencia inmediata en ${department}.`;
+
+            const newVehicle = {
+                id: Date.now(),
+                brand,
+                model,
+                year,
+                priceUSD,
+                km,
+                department,
+                category,
+                transmission,
+                fuel,
+                condition: km === 0 ? '0 Km' : 'Seminuevo',
+                legal,
+                seller: `Propietario Verificado (${department})`,
+                whatsapp: rawPhone,
+                image: fallbackImagesByCategory[category] || fallbackImagesByCategory["Vagoneta / SUV"],
+                description: desc
+            };
+
+            vehicles.unshift(newVehicle);
+            saveVehiclesToStorage();
+            resetAllFilters();
+            document.getElementById('publishForm').reset();
+            closePublishModal();
+
+            showToast(
+                '¡Vehículo Publicado con Éxito!',
+                `Tu ${brand} ${model} (${year}) ya está visible en el catálogo nacional de RuedasBolivia.`
+            );
+        }
+
+        // =====================================================================
+        // MODAL CALCULADORA DE CRÉDITO VEHICULAR (BOLIVIA)
+        // =====================================================================
+        function openFinanceModal(presetPriceUSD = null) {
+            if (presetPriceUSD && !isNaN(presetPriceUSD)) {
+                document.getElementById('calcPrice').value = presetPriceUSD;
+            }
+            calculateLoan();
+            const modal = document.getElementById('financeModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeFinanceModal() {
+            const modal = document.getElementById('financeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function calculateLoan() {
+            const price = parseFloat(document.getElementById('calcPrice').value) || 0;
+            const downPercent = parseFloat(document.getElementById('calcDownPercent').value) || 20;
+            const years = parseInt(document.getElementById('calcYears').value, 10) || 5;
+            const annualRate = parseFloat(document.getElementById('calcRate').value) || 8.9;
+
+            const downAmountUSD = price * (downPercent / 100);
+            const financedUSD = Math.max(0, price - downAmountUSD);
+            const months = years * 12;
+            const monthlyRate = (annualRate / 100) / 12;
+
+            let monthlyPaymentUSD = 0;
+            if (financedUSD > 0) {
+                if (monthlyRate > 0) {
+                    const factor = Math.pow(1 + monthlyRate, months);
+                    monthlyPaymentUSD = (financedUSD * monthlyRate * factor) / (factor - 1);
+                } else {
+                    monthlyPaymentUSD = financedUSD / months;
+                }
+            }
+
+            const monthlyPaymentBOB = monthlyPaymentUSD * exchangeRate;
+            // En Bolivia los bancos suelen pedir que la cuota no supere el 30%-35% del ingreso líquido
+            const suggestedIncomeBOB = (monthlyPaymentBOB / 0.30);
+
+            document.getElementById('calcPriceBobHint').textContent = `Equivale a Bs ${formatNumber(price * exchangeRate)}`;
+            document.getElementById('calcDownDisplay').textContent = `${downPercent}% ($us ${formatNumber(downAmountUSD)})`;
+            document.getElementById('calcMonthlyUSD').textContent = `$us ${formatNumber(monthlyPaymentUSD)} / mes`;
+            document.getElementById('calcMonthlyBOB').textContent = `Bs ${formatNumber(monthlyPaymentBOB)} / mes (a T/C ${exchangeRate.toFixed(2)})`;
+            document.getElementById('calcFinancedAmount').textContent = `$us ${formatNumber(financedUSD)}`;
+            document.getElementById('calcMinIncome').textContent = `Bs ${formatNumber(suggestedIncomeBOB)} / mes`;
+        }
+
+        // =====================================================================
+        // NOTIFICACIÓN TOAST Y CIERRE CON ESCAPE
+        // =====================================================================
+        let toastTimeout = null;
+        function showToast(title, message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+
+            toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 4500);
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeDetailModal();
+                closePublishModal();
+                closeFinanceModal();
+            }
+        });
+    </script>
+</body>
+</html>
